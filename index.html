@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Trol Game 😈</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Georgia',serif;}
+
+#pw{display:none;position:fixed;inset:0;z-index:999;overflow:hidden;
+  flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  color:#e8a020;text-align:center;}
+#pw-canvas{position:absolute;inset:0;width:100%;height:100%;}
+#pw-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:16px;margin-bottom:120px;}
+#pw-bottom{position:absolute;bottom:40px;left:0;right:0;z-index:2;display:flex;align-items:center;justify-content:center;}
+#pw .pi{font-size:72px;animation:rot 2s linear infinite;}
+@keyframes rot{to{transform:rotate(360deg)}}
+#pw p{font-size:clamp(14px,3.5vw,20px);line-height:1.7;background:rgba(0,0,0,0.65);padding:12px 28px;border-radius:16px;border:2px solid rgba(255,100,50,0.4);color:#ffcc88;text-align:center;}
+@media(orientation:portrait){#pw{display:flex;}#gr{display:none;}}
+
+#loading{position:fixed;inset:0;background:#0d0500;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:hidden;}
+#load-scene{position:absolute;bottom:80px;left:0;right:0;height:80px;}
+#load-scene canvas{width:100%;height:100%;}
+#loading .logo{font-size:clamp(26px,6vw,50px);color:#e8a020;text-shadow:0 0 30px rgba(255,160,0,0.7);letter-spacing:2px;position:relative;z-index:1;}
+#loading .sub-logo{font-size:clamp(10px,2vw,15px);color:#ffcc66;letter-spacing:3px;margin-top:-10px;position:relative;z-index:1;}
+#load-bar-wrap{width:65%;max-width:360px;height:22px;background:rgba(255,255,255,0.08);border-radius:11px;overflow:visible;position:relative;z-index:1;border:2px solid rgba(200,120,10,0.4);}
+#load-bar-inner{height:100%;width:0%;background:linear-gradient(90deg,#7a3800,#e8a020,#ffdd00);border-radius:9px;position:relative;transition:width 0.08s linear;}
+#load-runner{position:absolute;right:-14px;top:50%;transform:translateY(-50%);font-size:22px;filter:drop-shadow(0 0 6px #ffaa00);}
+#load-pct{color:#e8a020;font-size:clamp(11px,2.2vw,15px);font-weight:bold;position:relative;z-index:1;}
+#load-fact{color:#c8a060;font-size:clamp(10px,1.7vw,13px);text-align:center;padding:8px 20px;max-width:440px;line-height:1.7;min-height:3em;position:relative;z-index:1;transition:opacity 0.5s;background:rgba(0,0,0,0.3);border-radius:8px;}
+#load-stars{position:absolute;inset:0;pointer-events:none;}
+
+#gr{position:fixed;inset:0;background:#000;}
+canvas{display:block;width:100%;height:100%;}
+
+#game-title{position:fixed;top:0;left:0;right:0;height:32px;background:linear-gradient(90deg,#1a0800,#3e1200,#1a0800);border-bottom:2px solid #c8780a;display:flex;align-items:center;justify-content:center;z-index:15;pointer-events:none;}
+#game-title span{font-size:clamp(11px,2.2vw,16px);font-weight:bold;color:#e8a020;letter-spacing:4px;text-shadow:0 0 12px rgba(255,160,0,0.7);font-family:'Georgia',serif;}
+#game-title .devil{font-size:1.2em;margin-right:6px;}
+
+#hud{position:fixed;top:32px;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:5px 14px;pointer-events:none;z-index:10;}
+.chip{background:rgba(0,0,0,0.6);color:#fff;font-size:clamp(10px,1.9vw,14px);font-weight:bold;padding:3px 10px;border-radius:12px;letter-spacing:1px;}
+.chip.r{color:#ff5555;}
+#restartBtn{position:fixed;top:38px;right:12px;z-index:20;background:rgba(0,0,0,0.65);border:2px solid #c8780a;color:#e8a020;font-size:clamp(10px,2vw,14px);font-weight:bold;padding:3px 10px;border-radius:10px;cursor:pointer;letter-spacing:1px;}
+#restartBtn:active{background:rgba(200,120,10,0.35);}
+
+#ctrl{position:fixed;bottom:0;left:0;right:0;height:22%;background:#3e1a00;border-top:3px solid #6a3200;display:flex;align-items:center;justify-content:space-between;padding:0 5%;z-index:10;}
+.brow{display:flex;gap:clamp(6px,1.5vw,14px);align-items:center;}
+.gbtn{width:clamp(52px,9.5vw,78px);height:clamp(46px,8vw,66px);border:2.5px solid #c8780a;border-radius:8px;background:rgba(0,0,0,0.2);color:#c8780a;font-size:clamp(14px,3vw,22px);font-weight:bold;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.gbtn:active,.gbtn.on{background:rgba(200,120,10,0.4);}
+#jbtn{width:clamp(60px,11vw,88px);height:clamp(52px,9vw,72px);border-color:#e8b030;color:#e8b030;font-size:clamp(11px,2.3vw,17px);}
+
+#ov{position:fixed;inset:0;background:rgba(0,0,0,0.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:30;}
+#ov h1{font-size:clamp(18px,5vw,40px);color:#e8a020;text-align:center;line-height:1.3;}
+.sub{color:#ffdd88;font-size:clamp(10px,2vw,13px);text-align:center;padding:0 20px;line-height:1.7;}
+.pbtn{padding:clamp(8px,1.5vw,12px) clamp(20px,4vw,36px);background:#c8780a;border:none;color:#fff;font-size:clamp(12px,2.5vw,17px);font-weight:bold;border-radius:6px;cursor:pointer;box-shadow:0 4px 0 #6B3000;margin-top:4px;}
+.pbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #6B3000;}
+
+#tpop{position:fixed;top:30%;left:50%;transform:translate(-50%,-50%) scale(0);background:#111;color:#ff4422;font-size:clamp(12px,3vw,20px);font-weight:bold;padding:7px 16px;border-radius:8px;border:2px solid #ff4422;pointer-events:none;z-index:50;opacity:0;transition:transform 0.12s,opacity 0.2s;text-align:center;}
+#gflash{position:fixed;inset:0;pointer-events:none;z-index:45;background:rgba(0,100,255,0.18);display:none;}
+#tpwrap{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:60;}
+</style>
+</head>
+<body>
+
+<div id="pw">
+  <canvas id="pw-canvas"></canvas>
+  <div id="pw-content"><div class="pi">📱</div></div>
+  <div id="pw-bottom">
+    <p>Telefonu <b>sağa çevir</b> ↻<br>Landscape rejim lazımdır!</p>
+  </div>
+</div>
+
+<div id="loading">
+  <canvas id="load-stars" style="position:absolute;inset:0;width:100%;height:100%;"></canvas>
+  <div class="logo">😈 TROL GAME</div>
+  <div class="sub-logo">100% NORMAL OYUNDUR</div>
+  <div id="load-pct">0%</div>
+  <div id="load-bar-wrap"><div id="load-bar-inner"><span id="load-runner">🏃</span></div></div>
+  <div id="load-fact">Oyun yüklənir...</div>
+  <div id="load-scene"><canvas id="load-scene-c"></canvas></div>
+</div>
+
+<div id="gr" style="display:none;">
+  <canvas id="c"></canvas>
+  <div id="game-title"><span><span class="devil">😈</span> TROL GAME</span></div>
+  <div id="hud">
+    <div class="chip" id="lvlTxt">Level 1</div>
+    <div class="chip r" id="dthTxt">💀 0</div>
+  </div>
+  <button id="restartBtn" onclick="restartLevel()">↺ Yenidən</button>
+  <div id="ctrl">
+    <div class="brow">
+      <div class="gbtn" id="lbtn">◀</div>
+      <div class="gbtn" id="rbtn">▶</div>
+    </div>
+    <div class="brow">
+      <div class="gbtn" id="jbtn">▲<br><span style="font-size:.7em">ZIPL</span></div>
+    </div>
+  </div>
+  <div id="ov">
+    <h1>😈 TROL GAME<br><span style="font-size:.45em;color:#ffcc66">100% Normal Oyundur</span></h1>
+    <div class="sub">Qapıya çat. Sadəcə normal bir oyundur. 😇</div>
+    <button class="pbtn" id="startBtn">OYNA 🔥</button>
+  </div>
+  <div id="tpop"></div>
+  <div id="gflash"></div>
+  <div id="tpwrap"></div>
+</div>
+
+<script>
+'use strict';
+
+// ══ PORTRAIT ANIMATION ══
+(function(){
+  const cv=document.getElementById('pw-canvas'),ct=cv.getContext('2d');
+  let walls=[],player={y:-60,vy:0},pf=0;
+  const WC=['#e8301a','#1a8fe8','#e8c01a','#1ae87a','#c81ae8','#e8601a'];
+  function initW(){walls=[];const cw=cv.width,ch=cv.height;
+    for(let i=0;i<8;i++)walls.push({x:Math.random()*cw,y:-100-Math.random()*300,w:60+Math.random()*80,h:20+Math.random()*30,vy:2+Math.random()*3,color:WC[i%WC.length]});}
+  function loop(){
+    cv.width=window.innerWidth;cv.height=window.innerHeight;
+    const cw=cv.width,ch=cv.height;
+    const bg=ct.createLinearGradient(0,0,0,ch);bg.addColorStop(0,'#1a0040');bg.addColorStop(1,'#0d0005');
+    ct.fillStyle=bg;ct.fillRect(0,0,cw,ch);
+    ct.fillStyle='rgba(255,255,255,0.6)';
+    for(let i=0;i<50;i++){const sx=(Math.sin(i*137.5+pf*.01)*0.5+0.5)*cw,sy=(Math.cos(i*97.3+pf*.008)*0.5+0.5)*ch;ct.fillRect(sx,sy,1.5,1.5);}
+    if(walls.length===0)initW();
+    for(const w of walls){w.y+=w.vy;if(w.y>ch+50){w.y=-80;w.x=Math.random()*cw;w.vy=2+Math.random()*3;}
+      ct.fillStyle=w.color;ct.fillRect(w.x,w.y,w.w,w.h);ct.fillStyle='rgba(255,255,255,0.2)';ct.fillRect(w.x,w.y,w.w,4);
+      ct.shadowColor=w.color;ct.shadowBlur=15;ct.strokeStyle=w.color;ct.lineWidth=2;ct.strokeRect(w.x,w.y,w.w,w.h);ct.shadowBlur=0;}
+    player.vy+=0.4;player.y+=player.vy;if(player.y>ch+60){player.y=-60;player.vy=0;}
+    const px=cw/2-15,py=player.y;
+    ct.fillStyle='#111';ct.fillRect(px,py,30,36);ct.fillStyle='#fff';ct.fillRect(px+4,py+4,10,8);ct.fillRect(px+16,py+4,10,8);
+    ct.fillStyle='#111';ct.fillRect(px+7,py+6,4,4);ct.fillRect(px+19,py+6,4,4);ct.fillStyle='#ff4444';ct.fillRect(px+8,py+22,14,8);ct.fillStyle='#fff';ct.fillRect(px+10,py+23,10,5);
+    pf++;requestAnimationFrame(loop);
+  }
+  initW();loop();
+})();
+
+// ══ LOADING ANIMATION ══
+(function(){
+  const sc=document.getElementById('load-scene-c'),ct=sc.getContext('2d');
+  const starC=document.getElementById('load-stars'),stct=starC.getContext('2d');
+  let runX=0,rf=0,stars=[];
+  function initS(){stars=[];for(let i=0;i<80;i++)stars.push({x:Math.random(),y:Math.random(),r:Math.random()*1.5+.3,tw:Math.random()*Math.PI*2,sp:0.02+Math.random()*0.03});}
+  initS();
+  function drawStars(w,h){stct.clearRect(0,0,w,h);for(const s of stars){s.tw+=s.sp;const a=0.3+0.5*Math.sin(s.tw);stct.fillStyle=`rgba(255,220,140,${a})`;stct.beginPath();stct.arc(s.x*w,s.y*h,s.r,0,Math.PI*2);stct.fill();}}
+  function drawRunner(x,y,f){
+    const leg=Math.sin(f*.18)*22;
+    ct.fillStyle='#222';
+    ct.save();ct.translate(x,y+28);ct.rotate(leg*Math.PI/180);ct.fillRect(-4,0,8,14);ct.fillRect(-6,12,16,4);ct.restore();
+    ct.save();ct.translate(x,y+28);ct.rotate(-leg*Math.PI/180);ct.fillRect(-4,0,8,14);ct.fillRect(-6,12,16,4);ct.restore();
+    ct.fillStyle='#111';ct.fillRect(x-10,y,20,28);ct.fillStyle='#fff';ct.fillRect(x-8,y+4,8,7);ct.fillRect(x+2,y+4,8,7);
+    ct.fillStyle='#111';ct.fillRect(x-5,y+6,4,4);ct.fillRect(x+5,y+6,4,4);
+    ct.fillStyle='#222';
+    ct.save();ct.translate(x-10,y+10);ct.rotate(-leg*Math.PI/180*.8);ct.fillRect(-3,0,6,12);ct.restore();
+    ct.save();ct.translate(x+10,y+10);ct.rotate(leg*Math.PI/180*.8);ct.fillRect(-3,0,6,12);ct.restore();
+  }
+  function loop(){
+    sc.width=window.innerWidth;sc.height=80;starC.width=window.innerWidth;starC.height=window.innerHeight;
+    drawStars(starC.width,starC.height);
+    const w=sc.width;ct.clearRect(0,0,w,80);
+    ct.fillStyle='rgba(200,120,10,0.5)';ct.fillRect(0,62,w,3);
+    ct.fillStyle='rgba(0,0,0,0.3)';ct.beginPath();ct.ellipse(runX,68,18,5,0,0,Math.PI*2);ct.fill();
+    drawRunner(runX,20,rf);runX+=2.5;if(runX>w+20)runX=-20;rf++;
+    if(document.getElementById('loading').style.display!=='none')requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+// ══ LOADING FACTS ══
+const FACTS=["Bu oyun tamamilə normaldır... deyirlər ki.","Ölsəniz bu sizin günahınızdır.","Qapı həmişə orada görünür... amma çatmaq başqa məsələdir.","Saxta platformların rəngi biraz fərqlidir. Çox az.","Divarlar sizi öldürməz. Yalnız qorxudur. Yəqin ki.","Gravity flip — yuxarı aşağı, aşağı yuxarı. Normal.","Tikanlar gizlidir. Amma bunu indi söylədim.","Developer: 'Bu oyun tamamilə ədalətlidir.' 😈","Sol düyməyə basanda sağa gedəndə... neyləyirsiniz?","Yer çökəndə tez atlayın. Söyləmədim ha.","Rekord ölüm sayı: 847. Siz daha yaxşısınız? 😂","Oyun fizikası: tam realdır. Trol deyil.","İpucu: Qapının yanındakı platformu inanma.","Bu oyunu bitirənlər deyir: 'Bir daha oynamaram'... Hamı oynayır.","Diqqətlə baxın — bəzi bloklar sizə baxır.","Sürətlə getməyin. Yavaş da getməyin. Optimal gedin.","Hər ölümdən sonra oyunçu biraz ağıllı olur. Biraz.","Teleport? Bəli var. Hara aparır? Sürpriz 😈","35 level var. Hamısını bitirə bilərsiniz? Şübhəli..."];
+let factIdx=0;
+const factEl=document.getElementById('load-fact');
+factEl.style.transition='opacity 0.5s';factEl.textContent=FACTS[0];
+function nextFact(){factEl.style.opacity='0';setTimeout(()=>{factIdx=(factIdx+1)%FACTS.length;factEl.textContent=FACTS[factIdx];factEl.style.opacity='1';},500);}
+const factIv=setInterval(nextFact,2800);
+function runLoading(){
+  let pct=0;const bar=document.getElementById('load-bar-inner'),pctEl=document.getElementById('load-pct');
+  const iv=setInterval(()=>{pct+=100/90;if(pct>=100)pct=100;bar.style.width=pct+'%';pctEl.textContent=Math.floor(pct)+'%';
+    if(pct>=100){clearInterval(iv);clearInterval(factIv);setTimeout(()=>{document.getElementById('loading').style.display='none';document.getElementById('gr').style.display='block';},400);}},65);
+}
+runLoading();
+
+// ══ AUDIO ══
+let AC=null;
+function getAC(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC;}
+function tone(freq,type,dur,vol=0.28,d=0){try{const ac=getAC(),o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.type=type;o.frequency.setValueAtTime(freq,ac.currentTime+d);g.gain.setValueAtTime(vol,ac.currentTime+d);g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+d+dur);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+dur);}catch(e){}}
+const sfx={
+  jump:()=>{tone(220,'sine',.08,.22);tone(350,'sine',.1,.18,.05);},
+  land:()=>tone(110,'square',.07,.14),
+  die:()=>{tone(440,'sawtooth',.09,.3);tone(280,'sawtooth',.1,.25,.08);tone(150,'sawtooth',.14,.2,.17);},
+  door:()=>[440,554,659,880].forEach((f,i)=>tone(f,'sine',.13,.2,i*.07)),
+  trap:()=>{tone(90,'sawtooth',.22,.38);tone(70,'sawtooth',.28,.32,.1);},
+  spike:()=>{tone(300,'square',.05,.2);tone(200,'square',.08,.18,.05);},
+  grav:()=>{tone(60,'sawtooth',.4,.35);tone(120,'sine',.3,.25,.1);},
+  fake:()=>tone(160,'square',.15,.2),
+  teleport:()=>{tone(800,'sine',.08,.3);tone(400,'sine',.1,.25,.07);tone(1200,'sine',.06,.2,.15);},
+  walk:(f)=>{if(f%9===0)tone(70+(f%4)*15,'square',.04,.05);}
+};
+
+// ══ CANVAS ══
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+const VW=800,VH=400;
+let CW,CH,CTRL_H,sx,sy;
+function resize(){CW=canvas.clientWidth||window.innerWidth;CH=canvas.clientHeight||window.innerHeight;canvas.width=CW;canvas.height=CH;CTRL_H=Math.floor(CH*0.22);sx=CW/VW;sy=(CH-CTRL_H)/VH;}
+window.addEventListener('resize',resize);resize();
+const gx=x=>x*sx,gy=y=>y*sy,gs=v=>v*Math.min(sx,sy);
+
+// ══ INPUT ══
+const K={left:false,right:false,jump:false};
+let jPressed=false;
+function bindBtn(id,key){const el=document.getElementById(id);
+  el.addEventListener('touchstart',e=>{e.preventDefault();K[key]=true;if(key==='jump')jPressed=true;el.classList.add('on');},{passive:false});
+  el.addEventListener('touchend',e=>{e.preventDefault();K[key]=false;el.classList.remove('on');},{passive:false});
+  el.addEventListener('mousedown',()=>{K[key]=true;if(key==='jump')jPressed=true;});
+  el.addEventListener('mouseup',()=>K[key]=false);}
+bindBtn('lbtn','left');bindBtn('rbtn','right');bindBtn('jbtn','jump');
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')K.left=true;if(e.key==='ArrowRight')K.right=true;if(e.key===' '||e.key==='ArrowUp'){K.jump=true;jPressed=true;}e.preventDefault();});
+document.addEventListener('keyup',e=>{if(e.key==='ArrowLeft')K.left=false;if(e.key==='ArrowRight')K.right=false;if(e.key===' '||e.key==='ArrowUp')K.jump=false;});
+
+// ══ PLAYER ══
+// JUMP=-12, GRAV=0.5 → maxH=144px, maxDist=168px @ SPEED=3.5
+const SPEED=3.5,GRAV=0.5,JUMP=-12,MAXVY=15;
+const P={x:0,y:0,vx:0,vy:0,w:20,h:26,onGround:false,alive:true,coyote:0,jBuf:0,leg:0,legDir:1,facing:1,wasGround:false};
+
+// ══ TROLL MESSAGES ══
+const TROLLS=["Haha 😂","Gözləmirdin elə mi?","😈 Normal oyundur!","GG 💀","Asan deyilmi? 😂","😂 AHA!","Bir daha!","Kömək lazımdır? 😇","Trol deyildim ki? 😈","Demirdim ki? 😂","Sən yaxşısın... deyil 😂","Hoppla! 😈","Bu dəfə olmadı 😇","Əl ver, öyrədim 😂","Teleport sürpriz etdi? 😈","Hara getdin? 😂"];
+let trollTimer=0;
+function showTroll(msg){const el=document.getElementById('tpop');el.textContent=msg;el.style.transform='translate(-50%,-50%) scale(1)';el.style.opacity='1';trollTimer=130;}
+function hideTroll(){const el=document.getElementById('tpop');el.style.transform='translate(-50%,-50%) scale(0)';el.style.opacity='0';}
+function randTroll(){showTroll(TROLLS[Math.floor(Math.random()*TROLLS.length)]);}
+
+// ══ TELEPORT EFFECT ══
+let tpEffect=null; // {x,y,timer}
+function showTpEffect(x,y){tpEffect={x,y,timer:40};}
+
+// ══════════════════════════════════════════════════════════════
+// LEVEL DEFINITIONS — 35 levels
+// Rules enforced per level:
+//   • Max safe jump height from surface = 144px (virtual)
+//   • Max safe horizontal jump = 168px
+//   • Step height between consecutive platforms ≤ 130px
+//   • Gap between platforms (horizontal) ≤ 150px for standing jump
+//   • Walls that move/close always leave ≥ 80px gap for player (w=20)
+//   • Every trap has a guaranteed bypass route
+//   • Teleports: 'A'→'B' pairs. B always leads to safe landing.
+// ══════════════════════════════════════════════════════════════
+const LEVELS=[
+
+// ─── 1: Tutorial — straight stairs ───
+{bg:['#d4a017','#8a5800'],start:{x:40,y:316},door:{x:714,y:212},
+  solids:[
+    {x:0,y:345,w:800,h:55,t:'s'},
+    {x:170,y:315,w:90,h:30,t:'s'},{x:300,y:285,w:90,h:60,t:'s'},
+    {x:430,y:255,w:90,h:90,t:'s'},{x:560,y:245,w:90,h:100,t:'s'},
+    {x:700,y:252,w:100,h:93,t:'s'},
+  ],spikes:[],walls:[],moving:[],traps:[],teleports:[]},
+
+// ─── 2: Fake floor — upper path always safe ───
+{bg:['#c89a10','#7a5600'],start:{x:40,y:316},door:{x:696,y:182},
+  solids:[
+    {x:0,y:345,w:110,h:55,t:'s'},
+    {x:110,y:345,w:90,h:55,t:'f',delay:55,id:'f2a'},
+    {x:230,y:345,w:90,h:55,t:'s'},
+    {x:350,y:345,w:90,h:55,t:'f',delay:55,id:'f2b'},
+    {x:470,y:345,w:90,h:55,t:'s'},
+    {x:590,y:345,w:90,h:55,t:'f',delay:55,id:'f2c'},
+    {x:700,y:345,w:100,h:55,t:'s'},
+    {x:50,y:295,w:90,h:14,t:'s'},{x:190,y:260,w:90,h:14,t:'s'},
+    {x:340,y:230,w:90,h:14,t:'s'},{x:490,y:205,w:90,h:14,t:'s'},
+    {x:678,y:222,w:104,h:14,t:'s'},
+  ],
+  spikes:[{x:106,y:330,w:14,h:15},{x:346,y:330,w:14,h:15},{x:586,y:330,w:14,h:15}],
+  walls:[],moving:[],traps:[],teleports:[]},
+
+// ─── 3: Moving platforms over spike pit ───
+{bg:['#be9210','#6a4800'],start:{x:20,y:310},door:{x:716,y:199},
+  solids:[
+    {x:0,y:345,w:80,h:55,t:'s'},{x:720,y:345,w:80,h:55,t:'s'},
+    {x:700,y:213,w:80,h:14,t:'s'},
+    {x:0,y:0,w:800,h:28,t:'s'},{x:0,y:28,w:28,h:317,t:'s'},{x:772,y:28,w:28,h:317,t:'s'},
+  ],
+  spikes:[{x:80,y:330,w:640,h:15,big:true}],
+  moving:[
+    {x:75,y:305,w:85,h:14,vx:1.6,ox:75,range:120},
+    {x:245,y:268,w:85,h:14,vx:-1.5,ox:245,range:110},
+    {x:395,y:232,w:85,h:14,vx:1.5,ox:395,range:100},
+    {x:535,y:268,w:85,h:14,vx:-1.4,ox:535,range:90},
+    {x:640,y:305,w:75,h:14,vx:1.3,ox:640,range:60},
+  ],walls:[],traps:[],teleports:[]},
+
+// ─── 4: Controls reverse at x=120. Safe flat floor + upper steps ───
+{bg:['#b48800','#5e3800'],start:{x:40,y:316},door:{x:700,y:182},
+  solids:[
+    {x:0,y:345,w:800,h:55,t:'s'},
+    {x:682,y:222,w:100,h:14,t:'s'},
+    {x:0,y:0,w:800,h:28,t:'s'},
+    // Upper bypass steps
+    {x:50,y:295,w:80,h:14,t:'s'},{x:200,y:262,w:80,h:14,t:'s'},
+    {x:350,y:230,w:80,h:14,t:'s'},{x:500,y:200,w:80,h:14,t:'s'},
+  ],
+  spikes:[],walls:[],moving:[],
+  traps:[{type:'rev_ctrl',triggerX:120,done:false,duration:240,msg:'🔄 SAĞ = SOL! 😂'}],
+  teleports:[]},
+
+// ─── 5: Floor drops at x=300; upper staircase always present ───
+{bg:['#a87e00','#4e2e00'],start:{x:35,y:300},door:{x:698,y:148},
+  solids:[
+    {x:0,y:345,w:160,h:55,t:'s'},{x:640,y:345,w:160,h:55,t:'s'},
+    {x:160,y:345,w:480,h:55,t:'s',id:'mf5'},
+    {x:30,y:300,w:90,h:14,t:'s'},{x:175,y:262,w:90,h:14,t:'s'},
+    {x:325,y:225,w:90,h:14,t:'s'},{x:475,y:188,w:90,h:14,t:'s'},
+    {x:680,y:188,w:104,h:14,t:'s'},{x:0,y:0,w:800,h:28,t:'s'},
+  ],
+  spikes:[],walls:[],moving:[],
+  traps:[{type:'floor_drop',triggerX:300,ids:['mf5'],done:false,msg:'😈 Zemin çöküb!'}],
+  teleports:[]},
+
+// ─── 6: Gravity flip at x=150. Ceiling path with platforms ───
+{bg:['#9e7400','#3e2200'],start:{x:35,y:295},door:{x:710,y:26},
+  solids:[
+    {x:0,y:345,w:800,h:55,t:'s'},{x:0,y:0,w:800,h:28,t:'s'},
+    {x:100,y:28,w:90,h:14,t:'s'},{x:260,y:28,w:90,h:14,t:'s'},
+    {x:420,y:28,w:90,h:14,t:'s'},{x:580,y:28,w:90,h:14,t:'s'},
+    {x:720,y:28,w:80,h:14,t:'s'},
+  ],
+  spikes:[],walls:[],moving:[],
+  traps:[{type:'grav_flip',triggerX:150,done:false,duration:300,msg:'🔼 YERÇƏKİMİ DƏYIŞDI! 😂'}],
+  teleports:[]},
+
+// ─── 7: Wall tease from left (stops at x=80, safe). Spike rise at x=400 ───
+{bg:['#946800','#2e1400'],start:{x:35,y:305},door:{x:700,y:175},
+  solids:[
+    {x:0,y:345,w:800,h:55,t:'s'},
+    {x:150,y:310,w:90,h:35,t:'s'},{x:290,y:275,w:90,h:70,t:'s'},
+    {x:430,y:245,w:90,h:100,t:'s'},{x:570,y:215,w:90,h:130,t:'s'},
+    {x:682,y:215,w:100,h:130,t:'s'},{x:0,y:0,w:800,h:28,t:'s'},
+  ],
+  spikes:[
+    {x:200,y:330,w:14,h:15,id:'sp7a',hidden:true,ry:360,ty:330},
+    {x:350,y:330,w:14,h:15,id:'sp7b',hidden:true,ry:360,ty:330},
+  ],
+  // Wall stops at x=80 — player already at x=35+20=55 to the right, safe
+  walls:[{id:'wt7',x:-40,y:28,w:36,h:317,vx:3.5,vy:0,stopAt:80,stopped:false,color:'#3a1400'}],
+  moving:[],
+  traps:[{type:'spike_rise',triggerX:400,ids:['sp7a','sp7b'],done:false,msg:'⚠ Tikanlar! 😈'}],
+  teleports:[]},
+
+// ─── 8: Blink platforms + late rev_ctrl near door ───
+{bg:['#886000','#221200'],start:{x:30,y:310},door:{x:696,y:139},
+  solids:[
+    {x:0,y:345,w:90,h:55,t:'s'},{x:700,y:345,w:100,h:55,t:'s'},
+    {x:0,y:0,w:800,h:28,t:'s'},{x:678,y:153,w:100,h:14,t:'s'},
+    {x:100,y:318,w:90,h:14,t:'b',onT:60,offT:30,phase:0},
+    {x:210,y:286,w:90,h:14,t:'b',onT:60,offT:30,phase:20},
+    {x:320,y:254,w:90,h:14,t:'b',onT:60,offT:30,phase:40},
+    {x:430,y:222,w:90,h:14,t:'b',onT:60,offT:30,phase:60},
+    {x:540,y:190,w:90,h:14,t:'b',onT:60,offT:30,phase:80},
+  ],
+  spikes:[{x:98,y:330,w:14,h:15},{x:208,y:330,w:14,h:15},{x:318,y:330,w:14,h:15},{x:428,y:330,w:14,h:15}],
+  walls:[],moving:[],
+  traps:[{type:'rev_ctrl',triggerX:550,done:false,duration:180,msg:'😂 Qapının yanında! Sol↔Sağ!'}],
+  teleports:[]},
+
+// ─── 9: Teleport A→B. A at x=200, B at x=620 (safe platform). Plus steps ───
+{bg:['#7c5800','#180c00'],start:{x:30,y:310},door:{x:720,y:195},
+  solids:[
+    {x:0,y:345,w:800,h:55,t:'s'},
+    {x:600,y:209,w:130,h:14,t:'s'}, // B landing pad
+    {x:700,y:209,w:100,h:136,t:'s'}, // door block
+    {x:0,y:0,w:800,h:28,t:'s'},
+  ],
+  spikes:[{x:180,y:330,w:140,h:15}],
+  walls:[],moving:[],traps:[],
+  teleports:[
+    {id:'tpA',x:160,y:290,w:30,h:55,destId:'tpB',color:'#00ccff',label:'A'},
+    {id:'tpB',x:610,y:170,w:30,h:40,destId:'tpA',color:'#ff44cc',label:'B'},
+  ]},
+
+// ─── 10: Ceiling crusher + floor drop. Crusher stops at y=160 (gap=185px safe) ───
+{bg:['#7c5800','#180c00'],start:{x:35,y:300},door:{x:696,y:104},
+  solids:[
+    {x:0,y:345,w:160,h:55,t:'s'},{x:630,y:345,w:170,h:55,t:'s'},
+    {x:160,y:345,w:470,h:55,t:'s',id:'mf10'},
+    {x:60,y:295,w:90,h:14,t:'s'},{x:210,y:258,w:90,h:14,t:'s'},
+    {x:360,y:222,w:90,h:14,t:'s'},{x:510,y:186,w:90,h:14,t:'s'},
+    {x:678,y:144,w:100,h:14,t:'s'},{x:0,y:0,w:800,h:28,t:'s'},
+  ],
+  spikes:[],
+  walls:[{id:'crush10',x:0,y:-80,w:800,h:80,vx:0,vy:0.3,bounceY:true,oy:-80,rangeY:160,color:'#1e0800'}],
+  moving:[],
+  traps:[{type:'floor_drop',triggerX:380,ids:['mf10'],done:false,msg:'😈 Zemin + Tavan! 😂'}],
+  teleports:[]},
+
+// ─── 11: Narrow corridor, hanging walls from ceiling (gap ≥130px), rev_ctrl ───
+{bg:['#3e2800','#0a0800'],start:{x:30,y:310},door:{x:724,y:212},
+  solids:[
+    {x:0,y:345,w:800,h:55,t:'s'},
+    // Hanging walls: h=180 → bottom y=208 → gap to floor=137 ✓
+    {x:120,y:28,w:26,h:175,t:'s'},{x:250,y:28,w:26,h:162,t:'s'},
+    {x:380,y:28,w:26,h:170,t:'s'},{x:510,y:28,w:26,h:158,t:'s'},
+    {x:640,y:28,w:26,h:168,t:'s'},
+    {x:706,y:230,w:90,h:14,t:'s'},
+    {x:0,y:0,w:800,h:28,t:'s'},
+  ],
+  spikes:[{x:118,y:330,w:14,h:15},{x:248,y:330,w:14,h:15},{x:378,y:330,w:14,h:15},{x:508,y:330,w:14,h:15}],
+  walls:[],moving:[],
+  traps:[{type:'rev_ctrl',triggerX:300,done:false,duration:200,msg:'😂 Divarların arasında! Sol↔Sağ!'}],
+  teleports:[]},
+
+// ─── 12: Moving platforms + fake floor + rev_ctrl ───
+{bg:['#2e1e00','#080600'],start:{x:30,y:310},door:{x:716,y:177},
+  solids:[
+    {x:0,y:345,w:70,h:55,t:'s'},{x:730,y:345,w:70,h:55,t:'s'},
+    {x:700,y:191,w:100,h:14,t:'s'},
+    {x:0,y:0,w:800,h:28,t:'s'},
+    {x:70,y:345,w:80,h:55,t:'f',delay:60,id:'f12a'},
+    {x:200,y:345,w:80,h:55,t:'s'},
+    {x:320,y:345,w:80,h:55,t:'f',delay:60,id:'f12b'},
+    {x:450,y:345,w:80,h:55,t:'s'},
+    {x:580,y:345,w:80,h:55,t:'f',delay:60,id:'f12c'},
+  ],
+  spikes:[{x:68,y:330,w:14,h:15},{x:318,y:330,w:14,h:15},{x:578,y:330,w:14,h:15}],
+  moving:[
+    {x:70,y:270,w:80,h:14,vx:1.8,ox:70,range:130},
+    {x:270,y:235,w:80,h:14,vx:-1.6,ox:270,range:110},
+    {x:440,y:200,w:80,h:14,vx:1.5,ox:440,range:120},
+    {x:610,y:165,w:80,h:14,vx:-1.4,ox:610,range:90},
+  ],
+  walls:[],traps:[{type:'rev_ctrl',triggerX:200,done:false,duration:160,msg:'🔄 Saxta zemin + Tərsinə! 😂'}],
+  teleports:[]},
+
+// ─── 13: Two teleports, must use both to reach door ───
+{bg:['#1e1200','#050200'],start:{x:30,y:310},door:{x:720,y:162},
+  solids:[
+    {x:0,y:345,w:120,h:55,t:'s'},
+    {x:300,y:305,w:100,h:40,t:'s'}, // tp A landing / tp B source
+    {x:580,y:250,w:100,h:95,t:'s'}, // tp B landing
+    {x:700,y:176,w:100,h:169,t:'s'}, // door block
+    {x:0,y:0,w:800,h:28,t:'s'},
+  ],
+  spikes:[{x:120,y:330,w:180,h:15},{x:400,y:290,w:180,h:15}],
+  walls:[],moving:[],traps:[],
+  teleports:[
+    {id:'tp13a',x:80,y:300,w:30,h:45,destId:'tp13b',color:'#00ffaa',label:'A'},
+    {id:'tp13b',x:310,y:265,w:30,h:40,destId:'tp13c',color:'#ff8800',label:'B'},
+    {id:'tp13c',x:590,y:210,w:30,h:40,destId:'tp13a',color:'#aa00ff',label:'C'},
+  ]},
+
+// ─── 14: Two side walls that stop early, leaving 200px center gap ───
+// Left wall stops at x=220, right wall stops at x=560. Gap=340px, door at x=380 center.
+// Player starts left side, can walk to door freely between stopped walls.
+{bg:['#140a00','#030100'],start:{x:30,y:310},door:{x:388,y:218},
+  solids:[
+    {x:0,y:345,w:800,h:55,t:'s'},
+    // Steps to door (center)
+    {x:200,y:310,w:90,h:35,t:'s'},{x:310,y:275,w:90,h:70,t:'s'},
+    {x:373,y:232,w:90,h:113,t:'s'}, // door block
+    {x:0,y:0,w:800,h:28,t:'s'},
+  ],
+  spikes:[],
+  // Left wall stops at 220. Right wall stops at 560. Door at 388-414 center. Both walls never reach door.
+  walls:[
+    {id:'lw14',x:-40,y:28,w:36,h:317,vx:2.0,vy:0,stopAt:220,stopped:false,color:'#300800'},
+    {id:'rw14',x:844,y:28,w:36,h:317,vx:-2.0,vy:0,stopAt:564,stopped:false,color:'#300800'},
+  ],
+  moving:[],traps:[],teleports:[]},
+
+// ─── 15: Grav flip + blink + spike rise + moving on ceiling ───
+{bg:['#1e1000','#050300'],start:{x:30,y:290},door:{x:710,y:26},
+  solids:[
+    {x:0,y:345,w:70,h:55,t:'s'},{x:730,y:345,w:70,h:55,t:'s'},
+    {x:0,y:0,w:800,h:28,t:'s'},
+    {x:80,y:28,w:70,h:14,t:'s'},{x:220,y:28,w:70,h:14,t:'s'},
+    {x:360,y:28,w:70,h:14,t:'s'},{x:500,y:28,w:70,h:14,t:'s'},
+    {x:700,y:28,w:90,h:14,t:'s'},
+    {x:70,y:330,w:70,h:70,t:'b',onT:50,offT:25,phase:0},
+    {x:200,y:330,w:70,h:70,t:'b',onT:50,offT:25,phase:17},
+    {x:330,y:330,w:70,h:70,t:'b',onT:50,offT:25,phase:34},
+    {x:460,y:330,w:70,h:70,t:'b',onT:50,offT:25,phase:51},
+    {x:590,y:330,w:70,h:70,t:'b',onT:50,offT:25,phase:68},
+  ],
+  spikes:[
+    {x:150,y:330,w:14,h:15,id:'sp15a',hidden:true,ry:360,ty:330},
+    {x:430,y:330,w:14,h:15,id:'sp15b',hidden:true,ry:360,ty:330},
+  ],
+  walls:[{id:'cmv15',x:0,y:28,w:24,h:180,vx:0,vy:1.2,bounceY:true,oy:28,rangeY:110,color:'#2e0808'}],
+  moving:[],
+  traps:[
+    {type:'spike_rise',triggerX:100,ids:['sp15a','sp15b'],done:false,msg:'⚠ Tikanlar! 😈'},
+    {type:'grav_flip',triggerX:160,done:false,duration:320,msg:'🔼 YERÇƏKİMİ! Yuxarıya qaç! 😂'},
+  ],teleports:[]},
+
+// ─── 16: Teleport maze — A sends to a bad place, B is the safe exit ───
+{bg:['#0a1a00','#020500'],start:{x:30,y:310},door:{x:710,y:195},
+  solids:[
+    {x:0,y:345,w:180,h:55,t:'s'},
+    {x:300,y:345,w:180,h:55,t:'s'},
+    {x:580,y:345,w:220,h:55,t:'s'},
+    {x:690,y:209,w:110,h:14,t:'s'},
+    {x:0,y:0,w:800,h:28,t:'s'},
+  ],
+  spikes:[{x:180,y:330,w:120,h:15},{x:480,y:330,w:100,h:15}],
+  walls:[],moving:[],traps:[],
+  teleports:[
+    // A: sends to platform at right — near door
+    {id:'tp16a',x:100,y:300,w:30,h:45,destId:'tp16b',color:'#00ff88',label:'A'},
+    {id:'tp16b',x:620,y:305,w:30,h:40,destId:'tp16a',color:'#ff0088',label:'B'},
+  ]},
+
+// ─── 17: Rev ctrl + moving platforms across pit ───
+{bg:['#001a10','#000502'],start:{x:30,y:310},door:{x:718,y:195},
+  solids:[
+    {x:0,y:345,w:70,h:55,t:'s'},{x:730,y:345,w:70,h:55,t:'s'},
+    {x:700,y:209,w:100,h:136,t:'s'},
+    {x:0,y:0,w:800,h:28,t:'s'},
+  ],
+  spikes:[{x:70,y:330,w:660,h:15,big:true}],
+  moving:[
+    {x:70,y:310,w:90,h:14,vx:2.0,ox:70,range:140},
+    {x:280,y:275,w:90,h:14,vx:-1.8,ox:280,range:120},
+    {x:460,y:242,w:90,h:14,vx:2.0,ox:460,range:110},
+    {x:610,y:210,w:80,h:14,vx:-1.6,ox:610,range:70},
+  ],
+  walls:[],
+  traps:[{type:'rev_ctrl',triggerX:200,done:false,duration:200,msg:'🔄 Uçurum üstündə! Sol↔Sağ! 😂'}],
+  teleports:[]},
+
+// ─── 18: Fake floor + teleport rescue (tp saves you from pit) ───
+{bg:['#001020','#000208'],start:{x:30,y:310},door:{x:700,y:195},
+  solids:[
+    {x:0,y:345,w:100,h:55,t:'s'},
+    {x:100,y:345,w:100,h:55,t:'f',delay:50,id:'f18a'},
+    {x:200,y:345,w:100,h:55,t:'s'},
+    {x:300,y:345,w:100,h:55,t:'f',delay:50,id:'f18b'},
+    {x:400,y:345,w:100,h:55,t:'s'},
+    {x:500,y:345,w:100,h:55,t:'f',delay:50,id:'f18c'},
+    {x:600,y:345,w:200,h:55,t:'s'},
+    {x:680,y:209,w:120,h:14,t:'s'},
+    {x:0,y:0,w:800,h:28,t:'s'},
+    // Upper safe path
+    {x:40,y:290,w:80,h:14,t:'s'},{x:180,y:255,w:80,h:14,t:'s'},
+    {x:320,y:220,w:80,h:14,t:'s'},{x:460,y:190,w:80,h:14,t:'s'},
+  ],
+  spikes:[],walls:[],moving:[],traps:[],
+  // Teleport at bottom of pit → rescues player back to start
+  teleports:[{id:'tp18rescue',x:0,y:395,w:800,h:20,destId:'tp18safe',color:'#0044ff',label:'↑',invisible:true},{id:'tp18safe',x:40,y:280,w:1,h:1,destId:'',color:'#000',label:'',invisible:true}]},
+
+// ─── 19: Chaos — grav flip + wall tease both sides + spike rise ───
+{bg:['#100010','#030003'],start:{x:35,y:290},door:{x:700,y:24},
+  solids:[
+    {x:0,y:345,w:80,h:55,t:'s'},{x:710,y:345,w:90,h:55,t:'s'},
+    {x:0,y:0,w:800,h:28,t:'s'},
+    {x:90,y:28,w:80,h:14,t:'s'},{x:240,y:28,w:80,h:14,t:'s'},
+    {x:390,y:28,w:80,h:14,t:'s'},{x:540,y:28,w:80,h:14,t:'s'},
+    {x:700,y:28,w:90,h:14,t:'s'},
+  ],
+  spikes:[
+    {x:100,y:330,w:14,h:15,id:'sp19a',hidden:true,ry:360,ty:330},
+    {x:400,y:330,w:14,h:15,id:'sp19b',hidden:true,ry:360,ty:330},
+  ],
+  // Both walls stop far from center: left stops at 60 (player at 35, barely ok), right at 740
+  walls:[
+    {id:'lw19',x:-40,y:28,w:36,h:317,vx:2.5,vy:0,stopAt:60,stopped:false,color:'#200400'},
+    {id:'rw19',x:840,y:28,w:36,h:317,vx:-2.5,vy:0,stopAt:744,stopped:false,color:'#200400'},
+  ],
+  moving:[],
+  traps:[
+    {type:'spike_rise',triggerX:80,ids:['sp19a','sp19b'],done:false,msg:'⚠ Tikanlar! 😈'},
+    {type:'grav_flip',triggerX:150,done:false,duration:350,msg:'🔼 YERÇƏKİMİ! 😂 Yuxarıya!'},
+  ],teleports:[]},
+
+// ─── 20: Disappearing island hop — shorter blink windows ───
+{bg:['#0a0010','#020004'],start:{x:30,y:316},door:{x:700,y:195},
+  solids:[
+    {x:0,y:345,w:70,h:55,t:'s'},{x:730,y:345,w:70,h:55,t:'s'},
+    {x:700,y:209,w:100,h:136,t:'s'},
+    {x:0,y:0,w:800,h:28,t:'s'},
+    {x:70,y:345,w:80,h:55,t:'b',onT:45,offT:35,phase:0},
+    {x:170,y:310,w:80,h:35,t:'b',onT:45,offT:35,phase:12},
+    {x:270,y:275,w:80,h:14,t:'b',onT:45,offT:35,phase:24},
+    {x:370,y:245,w:80,h:14,t:'b',onT:45,offT:35,phase:36},
+    {x:470,y:218,w:80,h:14,t:'b',onT:45,offT:35,phase:48},
+    {x:570,y:210,w:80,h:14,t:'b',onT:45,offT:35,phase:60},
+    {x:650,y:210,w:80,h:14,t:'b',onT:45,offT:35,phase:72},
+  ],
+  spikes:[{x:68,y:330,w:14,h:15}],
+  walls:[],moving:[],traps:[],teleports:[]},
+
+// ─── 21: Triple teleport chain — each tp jumps forward ───
+{bg:['#100800','#030200'],start:{x:30,y:316},door:{x:700,y:248},
+  solids:[
+    {x:0,y:345,w:100,h:55,t:'s'},
+    {x:250,y:345,w:100,h:55,t:'s'},
+    {x:480,y:280,w:100,h:65,t:'s'},
+    {x:660,y:262,w:140,h:83,t:'s'},
+    {x:0,y:0,w:800,h:28,t:'s'},
+  ],
+  spikes:[{x:100,y:330,w:150,h:15},{x:350,y:330,w:130,h:15}],
+  walls:[],moving:[],traps:[],
+  teleports:[
+    {id:'tp21a',x:55,y:300,w:30,h:45,destId:'tp21b',color:'#00eeff',label:'1'},
+    {id:'tp21b',x:260,y:305,w:30,h:40,destId:'tp21c',color:'#eeff00',label:'2'},
+    {id:'tp21c',x:490,y:240,w:30,h:40,destId:'tp21d',color:'#ff6600',label:'3'},
+    {id:'tp21d',x:670,y:222,w:30,h:40,destId:'tp21a',color:'#ff00aa',label:'✓'},
+  ]},
+
+// ─── 22: Rev ctrl + grav flip combined ───
+{bg:['#001010','#000304'],start:{x:35,y:295},door:{x:710,y:26},
+  solids:[
+    {x:0,y:345,w:800,h:55,t:'s'},{x:0,y:0,w:800,h:28,t:'s'},
+    {x:100,y:28,w:90,h:14,t:'s'},{x:260,y:28,w:90,h:14,t:'s'},
+    {x:420,y:28,w:90,h:14,t:'s'},{x:580,y:28,w:90,h:14,t:'s'},
+    {x:720,y:28,w:80,h:14,t:'s'},
+  ],
+  spikes:[],walls:[],moving:[],
+  traps:[
+    {type:'grav_flip',triggerX:80,done:false,duration:280,msg:'🔼 YERÇƏKİMİ! 😂'},
+    {type:'rev_ctrl',triggerX:250,done:false,duration:200,msg:'🔄 Yuxarıda tərsinə! 😈'},
+  ],teleports:[]},
+
+// ─── 23: Floor drop + moving platforms over pit ───
+{bg:['#100500','#030100'],start:{x:35,y:300},door:{x:698,y:160},
+  solids:[
+    {x:0,y:345,w:120,h:55,t:'s'},{x:680,y:345,w:120,h:55,t:'s'},
+    {x:120,y:345,w:560,h:55,t:'s',id:'mf23'},
+    {x:680,y:174,w:120,h:14,t:'s'},
+    {x:0,y:0,w:800,h:28,t:'s'},
+  ],
+  spikes:[],
+  moving:[
+    {x:120,y:305,w:90,h:14,vx:1.8,ox:120,range:130},
+    {x:310,y:265,w:90,h:14,vx:-1.6,ox:310,range:120},
+    {x:490,y:228,w:90,h:14,vx:1.5,ox:490,range:110},
+    {x:600,y:195,w:80,h:14,vx:-1.4,ox:600,range:80},
+  ],
+  walls:[],
+  traps:[{type:'floor_drop',triggerX:200,ids:['mf23'],done:false,msg:'😈 Zemin yox oldu!'}],
+  teleports:[]},
+
+// ─── 24: Fake floor + spike rise + teleport escape ───
+{bg:['#0a0a00','#020200'],start:{x:30,y:310},door:{x:720,y:195},
+  solids:[
+    {x:0,y:345,w:100,h:55,t:'s'},
+    {x:100,y:345,w:120,h:55,t:'f',delay:55,id:'f24a'},
+    {x:220,y:345,w:100,h:55,t:'s'},
+    {x:320,y:345,w:120,h:55,t:'f',delay:55,id:'f24b'},
+    {x:440,y:345,w:100,h:55,t:'s'},
+    {x:540,y:345,w:120,h:55,t:'f',delay:55,id:'f24c'},
+    {x:660,y:345,w:140,h:55,t:'s'},
+    {x:700,y:209,w:100,h:14,t:'s'},
+    {x:0,y:0,w:800,h:28,t:'s'},
+    {x:40,y:295,w:80,h:14,t:'s'},{x:180,y:260,w:80,h:14,t:'s'},
+    {x:320,y:226,w:80,h:14,t:'s'},{x:460,y:195,w:80,h:14,t:'s'},
+  ],
+  spikes:[
+    {x:98,y:330,w:14,h:15,id:'sp24a',hidden:true,ry:360,ty:330},
+    {x:318,y:330,w:14,h:15,id:'sp24b',hidden:true,ry:360,ty:330},
+    {x:538,y:330,w:14,h:15,id:'sp24c',hidden:true,ry:360,ty:330},
+  ],
+  walls:[],moving:[],
+  traps:[{type:'spike_rise',triggerX:180,ids:['sp24a','sp24b','sp24c'],done:false,msg:'⚠ Tikanlar! 😈'}],
+  teleports:[{id:'tp24a',x:50,y:280,w:30,h:40,destId:'tp24b',color:'#00ccff',label:'→'},{id:'tp24b',x:470,y:180,w:30,h:40,destId:'tp24a',color:'#ffcc00',label:'←'}]},
+
+// ─── 25: Wall corridor — walls oscillate but keep 300px gap in middle ───
+{bg:['#050005','#010001'],start:{x:50,y:310},door:{x:700,y:195},
+  solids:[
+    {x:0,y:345,w:800,h:55,t:'s'},
+    {x:680,y:209,w:120,h:136,t:'s'},
+    {x:0,y:0,w:800,h:28,t:'s'},
+    // Steps
+    {x:200,y:310,w:90,h:35,t:'s'},{x:340,y:275,w:90,h:70,t:'s'},
+    {x:480,y:242,w:90,h:103,t:'s'},{x:590,y:210,w:90,h:135,t:'s'},
+  ],
+  spikes:[],
+  // Walls bounce between x=0..120 (left) and x=620..760 (right). Never reach center.
+  walls:[
+    {id:'lw25',x:0,y:28,w:36,h:317,vx:1.5,vy:0,bounceX:true,ox:0,rangeX:120,color:'#200800'},
+    {id:'rw25',x:620,y:28,w:36,h:317,vx:-1.5,vy:0,bounceX:true,ox:620,rangeX:120,color:'#200800'},
+  ],
+  moving:[],traps:[],teleports:[]},
+
+// ─── 26: Teleport sends player BEHIND start (troll). Must walk back ───
+{bg:['#050010','#010003'],start:{x:30,y:310},door:{x:720,y:195},
+  solids:[
+    {x:0,y:345,w:800,h:55,t:'s'},
+    {x:700,y:209,w:100,h:136,t:'s'},
+    {x:0,y:0,w:800,h:28,t:'s'},
+    {x:80,y:305,w:80,h:14,t:'s'},{x:220,y:268,w:80,h:14,t:'s'},
+    {x:360,y:232,w:80,h:14,t:'s'},{x:500,y:200,w:80,h:14,t:'s'},
+  ],
+  spikes:[],walls:[],moving:[],traps:[],
+  teleports:[
+    // A: placed at x=400 floor. Sends to x=100 (behind!). Troll! But walkable.
+    {id:'tp26a',x:380,y:300,w:30,h:45,destId:'tp26b',color:'#ff4400',label:'😈'},
+    {id:'tp26b',x:80,y:291,w:30,h:14,destId:'',color:'#888',label:'',invisible:true},
+  ]},
+
+// ─── 27: Grav flip + teleport on ceiling to reach door ───
+{bg:['#001500','#000400'],start:{x:35,y:295},door:{x:710,y:26},
+  solids:[
+    {x:0,y:345,w:800,h:55,t:'s'},{x:0,y:0,w:800,h:28,t:'s'},
+    {x:100,y:28,w:80,h:14,t:'s'},{x:260,y:28,w:80,h:14,t:'s'},
+    {x:440,y:28,w:80,h:14,t:'s'},{x:580,y:28,w:80,h:14,t:'s'},
+    {x:720,y:28,w:80,h:14,t:'s'},
+  ],
+  spikes:[],walls:[],moving:[],
+  traps:[{type:'grav_flip',triggerX:100,done:false,duration:320,msg:'🔼 YERÇƏKİMİ! Teleportla keç! 😂'}],
+  teleports:[
+    {id:'tp27a',x:280,y:42,w:30,h:30,destId:'tp27b',color:'#00ffcc',label:'→'},
+    {id:'tp27b',x:600,y:42,w:30,h:30,destId:'tp27a',color:'#ffaa00',label:'←'},
+  ]},
+
+// ─── 28: Blink + spike + rev_ctrl + moving ───
+{bg:['#100008','#030002'],start:{x:30,y:310},door:{x:696,y:139},
+  solids:[
+    {x:0,y:345,w:80,h:55,t:'s'},{x:710,y:345,w:90,h:55,t:'s'},
+    {x:678,y:153,w:110,h:14,t:'s'},{x:0,y:0,w:800,h:28,t:'s'},
+    {x:80,y:316,w:80,h:14,t:'b',onT:55,offT:30,phase:0},
+    {x:190,y:282,w:80,h:14,t:'b',onT:55,offT:30,phase:18},
+    {x:300,y:250,w:80,h:14,t:'b',onT:55,offT:30,phase:36},
+    {x:410,y:218,w:80,h:14,t:'b',onT:55,offT:30,phase:54},
+    {x:520,y:188,w:80,h:14,t:'b',onT:55,offT:30,phase:72},
+  ],
+  spikes:[{x:78,y:330,w:14,h:15,id:'sp28a',hidden:true,ry:360,ty:330},{x:190,y:330,w:14,h:15,id:'sp28b',hidden:true,ry:360,ty:330}],
+  moving:[{x:580,y:162,w:80,h:14,vx:1.2,ox:580,range:80}],
+  walls:[],
+  traps:[
+    {type:'spike_rise',triggerX:160,ids:['sp28a','sp28b'],done:false,msg:'⚠ Tikanlar! 😈'},
+    {type:'rev_ctrl',triggerX:450,done:false,duration:160,msg:'🔄 Qapının yanında! 😂'},
+  ],teleports:[]},
+
+// ─── 29: Floor drop + ceiling crusher + teleport bypass ───
+{bg:['#080010','#020003'],start:{x:35,y:300},door:{x:700,y:182},
+  solids:[
+    {x:0,y:345,w:140,h:55,t:'s'},{x:640,y:345,w:160,h:55,t:'s'},
+    {x:140,y:345,w:500,h:55,t:'s',id:'mf29'},
+    {x:50,y:295,w:80,h:14,t:'s'},{x:190,y:258,w:80,h:14,t:'s'},
+    {x:330,y:222,w:80,h:14,t:'s'},{x:470,y:190,w:80,h:14,t:'s'},
+    {x:660,y:196,w:140,h:14,t:'s'},{x:0,y:0,w:800,h:28,t:'s'},
+  ],
+  spikes:[],
+  walls:[{id:'crush29',x:0,y:-80,w:800,h:80,vx:0,vy:0.25,bounceY:true,oy:-80,rangeY:155,color:'#180010'}],
+  moving:[],
+  traps:[{type:'floor_drop',triggerX:250,ids:['mf29'],done:false,msg:'😈 Zemin + Tavan!'}],
+  teleports:[{id:'tp29a',x:60,y:280,w:30,h:40,destId:'tp29b',color:'#00ffff',label:'⤵'},{id:'tp29b',x:480,y:175,w:30,h:40,destId:'tp29a',color:'#ff88ff',label:'⤴'}]},
+
+// ─── 30: Mega moving platform maze ───
+{bg:['#050500','#010100'],start:{x:30,y:316},door:{x:718,y:182},
+  solids:[
+    {x:0,y:345,w:70,h:55,t:'s'},{x:730,y:345,w:70,h:55,t:'s'},
+    {x:700,y:196,w:100,h:149,t:'s'},{x:0,y:0,w:800,h:28,t:'s'},
+  ],
+  spikes:[{x:70,y:330,w:660,h:15,big:true}],
+  moving:[
+    {x:70,y:316,w:80,h:14,vx:2.2,ox:70,range:120},
+    {x:230,y:290,w:80,h:14,vx:-2.0,ox:230,range:110},
+    {x:380,y:262,w:80,h:14,vx:1.9,ox:380,range:105},
+    {x:520,y:234,w:80,h:14,vx:-1.8,ox:520,range:95},
+    {x:640,y:208,w:70,h:14,vx:1.6,ox:640,range:60},
+  ],
+  walls:[],traps:[{type:'rev_ctrl',triggerX:350,done:false,duration:180,msg:'🔄 Platformda tərsinə! 😂'}],
+  teleports:[]},
+
+// ─── 31: All traps + single teleport shortcut ───
+{bg:['#050005','#010001'],start:{x:30,y:290},door:{x:710,y:26},
+  solids:[
+    {x:0,y:345,w:70,h:55,t:'s'},{x:730,y:345,w:70,h:55,t:'s'},
+    {x:0,y:0,w:800,h:28,t:'s'},
+    {x:80,y:28,w:70,h:14,t:'s'},{x:230,y:28,w:70,h:14,t:'s'},
+    {x:380,y:28,w:70,h:14,t:'s'},{x:530,y:28,w:70,h:14,t:'s'},
+    {x:700,y:28,w:90,h:14,t:'s'},
+    {x:70,y:330,w:70,h:70,t:'b',onT:45,offT:28,phase:0},
+    {x:200,y:316,w:70,h:29,t:'b',onT:45,offT:28,phase:15},
+    {x:330,y:316,w:70,h:29,t:'b',onT:45,offT:28,phase:30},
+    {x:460,y:316,w:70,h:29,t:'b',onT:45,offT:28,phase:45},
+    {x:580,y:316,w:70,h:29,t:'b',onT:45,offT:28,phase:60},
+  ],
+  spikes:[{x:150,y:330,w:14,h:15,id:'sp31a',hidden:true,ry:360,ty:330}],
+  walls:[{id:'lw31',x:-40,y:28,w:36,h:317,vx:1.8,vy:0,stopAt:65,stopped:false,color:'#100010'}],
+  moving:[],
+  traps:[
+    {type:'spike_rise',triggerX:80,ids:['sp31a'],done:false,msg:'⚠ Tikan! 😈'},
+    {type:'grav_flip',triggerX:160,done:false,duration:340,msg:'🔼 YERÇƏKİMİ! 😂'},
+    {type:'rev_ctrl',triggerX:350,done:false,duration:180,msg:'🔄 Tərsinə! 😈'},
+  ],
+  teleports:[{id:'tp31a',x:240,y:42,w:30,h:28,destId:'tp31b',color:'#ffdd00',label:'⚡'},{id:'tp31b',x:560,y:42,w:30,h:28,destId:'tp31a',color:'#00ddff',label:'⚡'}]},
+
+// ─── 32: Spike maze + moving + teleport ───
+{bg:['#030010','#010003'],start:{x:30,y:310},door:{x:714,y:195},
+  solids:[
+    {x:0,y:345,w:800,h:55,t:'s'},
+    {x:696,y:209,w:104,h:136,t:'s'},
+    {x:0,y:0,w:800,h:28,t:'s'},
+    {x:60,y:305,w:80,h:14,t:'s'},{x:200,y:270,w:80,h:14,t:'s'},
+    {x:340,y:238,w:80,h:14,t:'s'},{x:480,y:208,w:80,h:14,t:'s'},
+    {x:580,y:210,w:80,h:14,t:'s'},
+  ],
+  spikes:[
+    {x:140,y:330,w:14,h:15},{x:280,y:330,w:14,h:15},
+    {x:420,y:330,w:14,h:15},{x:560,y:330,w:14,h:15},
+    {x:56,y:330,w:14,h:15},
+  ],
+  moving:[{x:390,y:224,w:80,h:14,vx:1.4,ox:390,range:100}],
+  walls:[],traps:[{type:'rev_ctrl',triggerX:300,done:false,duration:160,msg:'🔄 Tikanlar arasında! 😂'}],
+  teleports:[{id:'tp32a',x:210,y:256,w:30,h:40,destId:'tp32b',color:'#ff8800',label:'⚡'},{id:'tp32b',x:490,y:194,w:30,h:40,destId:'tp32a',color:'#8800ff',label:'⚡'}]},
+
+// ─── 33: Grav flip + fake floor + teleport maze ───
+{bg:['#080010','#020003'],start:{x:35,y:295},door:{x:710,y:26},
+  solids:[
+    {x:0,y:345,w:800,h:55,t:'s'},{x:0,y:0,w:800,h:28,t:'s'},
+    {x:80,y:28,w:80,h:14,t:'s'},{x:250,y:28,w:80,h:14,t:'s'},
+    {x:420,y:28,w:80,h:14,t:'s'},{x:590,y:28,w:80,h:14,t:'s'},
+    {x:720,y:28,w:80,h:14,t:'s'},
+    {x:100,y:345,w:100,h:55,t:'f',delay:50,id:'f33a'},
+    {x:300,y:345,w:100,h:55,t:'f',delay:50,id:'f33b'},
+    {x:500,y:345,w:100,h:55,t:'f',delay:50,id:'f33c'},
+  ],
+  spikes:[],walls:[],moving:[],
+  traps:[{type:'grav_flip',triggerX:80,done:false,duration:350,msg:'🔼 YERÇƏKİMİ + Saxta Zemin! 😈'}],
+  teleports:[
+    {id:'tp33a',x:260,y:42,w:30,h:28,destId:'tp33b',color:'#00ff88',label:'A'},
+    {id:'tp33b',x:440,y:42,w:30,h:28,destId:'tp33a',color:'#ff0088',label:'B'},
+  ]},
+
+// ─── 34: Everything at once — still beatable ───
+{bg:['#050005','#010001'],start:{x:30,y:310},door:{x:696,y:139},
+  solids:[
+    {x:0,y:345,w:80,h:55,t:'s'},{x:710,y:345,w:90,h:55,t:'s'},
+    {x:0,y:0,w:800,h:28,t:'s'},{x:678,y:153,w:110,h:14,t:'s'},
+    {x:80,y:316,w:80,h:14,t:'b',onT:50,offT:30,phase:0},
+    {x:200,y:280,w:80,h:14,t:'b',onT:50,offT:30,phase:17},
+    {x:320,y:248,w:80,h:14,t:'b',onT:50,offT:30,phase:34},
+    {x:440,y:216,w:80,h:14,t:'b',onT:50,offT:30,phase:51},
+    {x:560,y:188,w:80,h:14,t:'b',onT:50,offT:30,phase:68},
+  ],
+  spikes:[
+    {x:78,y:330,w:14,h:15,id:'sp34a',hidden:true,ry:360,ty:330},
+    {x:198,y:330,w:14,h:15,id:'sp34b',hidden:true,ry:360,ty:330},
+  ],
+  moving:[{x:570,y:162,w:80,h:14,vx:1.3,ox:570,range:90}],
+  walls:[{id:'lw34',x:-40,y:28,w:36,h:317,vx:2.0,vy:0,stopAt:68,stopped:false,color:'#100018'}],
+  traps:[
+    {type:'spike_rise',triggerX:100,ids:['sp34a','sp34b'],done:false,msg:'⚠ Tikanlar! 😈'},
+    {type:'rev_ctrl',triggerX:320,done:false,duration:160,msg:'🔄 Sol↔Sağ! Diqqətli ol! 😂'},
+  ],
+  teleports:[{id:'tp34a',x:210,y:266,w:30,h:40,destId:'tp34b',color:'#ffff00',label:'⚡'},{id:'tp34b',x:450,y:202,w:30,h:40,destId:'tp34a',color:'#00ffff',label:'⚡'}]},
+
+// ─── 35: FINAL — all combined, grav flip, teleport chain to door ───
+{bg:['#020002','#000000'],start:{x:30,y:285},door:{x:700,y:26},
+  solids:[
+    {x:0,y:345,w:60,h:55,t:'s'},{x:740,y:345,w:60,h:55,t:'s'},
+    {x:0,y:0,w:800,h:28,t:'s'},
+    {x:70,y:28,w:70,h:14,t:'s'},{x:210,y:28,w:70,h:14,t:'s'},
+    {x:350,y:28,w:70,h:14,t:'s'},{x:490,y:28,w:70,h:14,t:'s'},
+    {x:630,y:28,w:70,h:14,t:'s'},{x:700,y:28,w:100,h:14,t:'s'},
+    {x:60,y:345,w:65,h:55,t:'b',onT:40,offT:30,phase:0},
+    {x:160,y:345,w:65,h:55,t:'b',onT:40,offT:30,phase:14},
+    {x:260,y:345,w:65,h:55,t:'b',onT:40,offT:30,phase:28},
+    {x:360,y:345,w:65,h:55,t:'b',onT:40,offT:30,phase:42},
+    {x:460,y:345,w:65,h:55,t:'b',onT:40,offT:30,phase:56},
+    {x:560,y:345,w:65,h:55,t:'b',onT:40,offT:30,phase:70},
+    {x:660,y:345,w:65,h:55,t:'b',onT:40,offT:30,phase:84},
+  ],
+  spikes:[
+    {x:130,y:330,w:14,h:15,id:'spF1',hidden:true,ry:360,ty:330},
+    {x:330,y:330,w:14,h:15,id:'spF2',hidden:true,ry:360,ty:330},
+    {x:530,y:330,w:14,h:15,id:'spF3',hidden:true,ry:360,ty:330},
+  ],
+  walls:[
+    {id:'lwF',x:-40,y:28,w:36,h:317,vx:2.5,vy:0,stopAt:62,stopped:false,color:'#100010'},
+    {id:'rwF',x:844,y:28,w:36,h:317,vx:-2.5,vy:0,stopAt:742,stopped:false,color:'#100010'},
+  ],
+  moving:[{x:75,y:300,w:70,h:14,vx:1.8,ox:75,range:90}],
+  traps:[
+    {type:'spike_rise',triggerX:60,ids:['spF1','spF2','spF3'],done:false,msg:'⚠ SON LEVEL! Tikanlar! 😈'},
+    {type:'grav_flip',triggerX:130,done:false,duration:380,msg:'🔼 SON LEVEL! YERÇƏKİMİ! 😂'},
+    {type:'rev_ctrl',triggerX:400,done:false,duration:200,msg:'😈 Hər şey tərsinə! SON DÖYÜŞ!'},
+  ],
+  teleports:[
+    {id:'tpFa',x:220,y:42,w:30,h:28,destId:'tpFb',color:'#ff4400',label:'⚡'},
+    {id:'tpFb',x:510,y:42,w:30,h:28,destId:'tpFa',color:'#00ff44',label:'⚡'},
+  ]},
+];
+
+// ══ GAME STATE ══
+let gState='menu',curLvl=0,deaths=0;
+let deathTimer=0,frameN=0;
+let particles=[];
+let reversed=false,revTimer=0;
+let gravFlipped=false,gravTimer=0;
+let sSolids=[],sWalls=[],sMoving=[],sSpikes=[],sTraps=[],sTeleports=[];
+let door={x:0,y:0,w:26,h:40};
+
+function loadLevel(idx){
+  if(idx>=LEVELS.length){showWin();return;}
+  const def=LEVELS[idx];
+  sSolids=(def.solids||[]).map(s=>({...s,_vis:true,_fallen:false,_shaking:false,_shakeT:0,_shakeX:0,_phT:s.phase||0,_isOn:true}));
+  sWalls=(def.walls||[]).map(w=>({...w,ox:w.ox??w.x,oy:w.oy??w.y}));
+  sMoving=(def.moving||[]).map(m=>({...m}));
+  sSpikes=(def.spikes||[]).map(s=>({...s,_y:s.ry||s.y}));
+  sTraps=(def.traps||[]).map(t=>({...t}));
+  sTeleports=(def.teleports||[]).map(t=>({...t,_cooldown:0}));
+  door={x:def.door.x,y:def.door.y,w:26,h:40};
+  reversed=false;revTimer=0;gravFlipped=false;gravTimer=0;
+  particles=[];deathTimer=0;frameN=0;tpEffect=null;
+  P.x=def.start.x;P.y=def.start.y;P.vx=0;P.vy=0;
+  P.onGround=false;P.alive=true;P.leg=0;P.legDir=1;P.facing=1;P.wasGround=false;
+  document.getElementById('lvlTxt').textContent='Level '+(idx+1)+'/'+LEVELS.length;
+}
+
+function killPlayer(){
+  if(!P.alive)return;
+  P.alive=false;deaths++;
+  document.getElementById('dthTxt').textContent='💀 '+deaths;
+  for(let i=0;i<20;i++){const a=Math.random()*Math.PI*2,sp=1+Math.random()*5;particles.push({x:P.x+P.w/2,y:P.y+P.h/2,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2,life:50,ml:50});}
+  sfx.die();randTroll();deathTimer=90;
+}
+function restartLevel(){if(gState!=='playing')return;deaths++;document.getElementById('dthTxt').textContent='💀 '+deaths;loadLevel(curLvl);randTroll();}
+
+function rHit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
+
+// ══ MAIN LOOP ══
+let lastT=0;
+function loop(ts=0){requestAnimationFrame(loop);if(gState!=='playing')return;const dt=Math.min((ts-lastT)/16.67,2.5);lastT=ts;frameN++;update(dt);draw();}
+
+function update(dt){
+  if(trollTimer>0){trollTimer-=dt;if(trollTimer<=0)hideTroll();}
+  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=0.3*dt;p.life-=dt;if(p.life<=0)particles.splice(i,1);}
+  if(deathTimer>0){deathTimer-=dt;if(deathTimer<=0)loadLevel(curLvl);return;}
+  if(!P.alive)return;
+  if(tpEffect){tpEffect.timer-=dt;if(tpEffect.timer<=0)tpEffect=null;}
+
+  // Solids
+  for(const s of sSolids){
+    if(s.t==='b'){s._phT+=dt;const cyc=s.onT+s.offT;s._isOn=(s._phT%cyc)<s.onT;}
+    if(s.t==='f'&&s._shaking&&!s._fallen){s._shakeT-=dt;s._shakeX=(Math.random()-0.5)*5;if(s._shakeT<=0){s._fallen=true;s._vis=false;}}
+  }
+  for(const m of sMoving){m.x+=m.vx*dt;if(m.x>m.ox+m.range||m.x<m.ox-m.range)m.vx*=-1;}
+  for(const w of sWalls){
+    if(w.stopped)continue;
+    if(w.vx)w.x+=w.vx*dt;if(w.vy)w.y+=w.vy*dt;
+    if(w.bounceX&&(w.x>w.ox+w.rangeX||w.x<w.ox))w.vx*=-1;
+    if(w.bounceY&&(w.y>w.oy+w.rangeY||w.y<w.oy))w.vy*=-1;
+    if(w.stopAt!==undefined&&!w.stopped){
+      if((w.vx>0&&w.x>=w.stopAt)||(w.vx<0&&w.x<=w.stopAt)){w.x=w.stopAt;w.stopped=true;sfx.trap();showTroll('😈 Dayandı! Yaşadın!');}
+    }
+  }
+  for(const s of sSpikes){if(s._rising&&s._y>s.ty){s._y-=2.5*dt;s.y=s._y;if(s._y<=s.ty){s._y=s.ty;s.y=s.ty;s._rising=false;}}}
+  for(const t of sTeleports)if(t._cooldown>0)t._cooldown-=dt;
+  if(gravTimer>0){gravTimer-=dt;if(gravTimer<=0){gravFlipped=false;document.getElementById('gflash').style.display='none';}}
+  if(revTimer>0){revTimer-=dt;if(revTimer<=0)reversed=false;}
+
+  // Traps
+  for(const t of sTraps){
+    if(t.done||P.x<t.triggerX)continue;t.done=true;if(t.msg)showTroll(t.msg);sfx.trap();
+    if(t.type==='floor_drop'){for(const s of sSolids){if((t.ids||[]).includes(s.id)){s._vis=false;sfx.fake();}}}
+    if(t.type==='rev_ctrl'){reversed=true;revTimer=t.duration;}
+    if(t.type==='grav_flip'){gravFlipped=true;gravTimer=t.duration;P.vy=-4;document.getElementById('gflash').style.display='block';sfx.grav();}
+    if(t.type==='spike_rise'){for(const s of sSpikes){if((t.ids||[]).includes(s.id)){s._rising=true;s._y=(s.ry||s.y+30);s.y=s._y;sfx.spike();}}}
+  }
+
+  // Physics
+  const curGrav=gravFlipped?-GRAV*0.8:GRAV;
+  const goL=reversed?K.right:K.left,goR=reversed?K.left:K.right;
+  if(goL)P.vx=-SPEED;else if(goR)P.vx=SPEED;else P.vx*=0.7;
+  P.vy+=curGrav*dt;
+  if(P.vy>MAXVY)P.vy=MAXVY;if(P.vy<-MAXVY)P.vy=-MAXVY;
+  if(P.coyote>0)P.coyote-=dt;if(P.jBuf>0)P.jBuf-=dt;
+  if(jPressed){P.jBuf=10;jPressed=false;}
+  if(P.jBuf>0&&(P.onGround||P.coyote>0)){P.vy=gravFlipped?10:JUMP;P.onGround=false;P.coyote=0;P.jBuf=0;sfx.jump();}
+  P.x+=P.vx*dt;P.y+=P.vy*dt;
+  if(P.x<0){P.x=0;P.vx=0;}if(P.x+P.w>VW){P.x=VW-P.w;P.vx=0;}
+
+  // Collision
+  P.wasGround=P.onGround;P.onGround=false;
+  const colList=[];
+  for(const s of sSolids){if(!s._vis||s._fallen)continue;if(s.t==='b'&&!s._isOn)continue;colList.push({x:s.x+(s._shakeX||0),y:s.y,w:s.w,h:s.h,ref:s,kind:'solid'});}
+  for(const m of sMoving)colList.push({x:m.x,y:m.y,w:m.w,h:m.h,ref:m,kind:'moving'});
+  for(const w of sWalls)colList.push({x:w.x,y:w.y,w:w.w,h:w.h,ref:w,kind:'wall'});
+  for(const r of colList){
+    if(!rHit({x:P.x,y:P.y,w:P.w,h:P.h},r))continue;
+    const oB=(P.y+P.h)-r.y,oT=(r.y+r.h)-P.y,oR=(P.x+P.w)-r.x,oL=(r.x+r.w)-P.x;
+    const mY=Math.min(oB,oT),mX=Math.min(oR,oL);
+    if(mY<=mX){
+      if(!gravFlipped&&oB<=oT&&P.vy>=0){P.y=r.y-P.h;P.vy=0;P.onGround=true;P.coyote=8;
+        if(r.kind==='solid'&&r.ref.t==='f'&&!r.ref._shaking&&!r.ref._fallen){r.ref._shaking=true;r.ref._shakeT=r.ref.delay;sfx.fake();}
+        if(r.kind==='moving')P.x+=r.ref.vx*dt*0.55;if(r.kind==='wall'){killPlayer();return;}
+      }else if(gravFlipped&&oT<oB&&P.vy<=0){P.y=r.y+r.h;P.vy=0;P.onGround=true;P.coyote=8;
+      }else if(!gravFlipped&&oT<oB&&P.vy<0){P.y=r.y+r.h;P.vy=1;if(r.kind==='wall'){killPlayer();return;}
+      }else if(gravFlipped&&oB<=oT&&P.vy>0){P.y=r.y-P.h;P.vy=-1;if(r.kind==='wall'){killPlayer();return;}}
+    }else{
+      if(oR<oL)P.x=r.x-P.w;else P.x=r.x+r.w;P.vx=0;if(r.kind==='wall'){killPlayer();return;}
+    }
+  }
+  if(P.wasGround&&!P.onGround)P.coyote=8;if(!P.wasGround&&P.onGround)sfx.land();
+
+  // Teleport check
+  for(const tp of sTeleports){
+    if(tp.invisible&&tp.destId==='')continue; // landing pad only
+    if(tp._cooldown>0)continue;
+    if(rHit({x:P.x,y:P.y,w:P.w,h:P.h},{x:tp.x,y:tp.y,w:tp.w,h:tp.h})){
+      const dest=sTeleports.find(t=>t.id===tp.destId);
+      if(dest){
+        showTpEffect(P.x+P.w/2,P.y+P.h/2);
+        P.x=dest.x+(dest.w-P.w)/2;P.y=dest.y-P.h;
+        P.vx=0;P.vy=0;tp._cooldown=40;dest._cooldown=40;
+        sfx.teleport();showTroll(TROLLS[14+Math.floor(Math.random()*2)]);
+      }
+      break;
+    }
+  }
+
+  // Spikes
+  for(const s of sSpikes){
+    if(s.hidden&&s._y>(s.ry||s.y)+20)continue;
+    if(rHit({x:P.x+2,y:P.y+2,w:P.w-4,h:P.h-4},{x:s.x,y:s.y,w:s.w,h:s.h})){killPlayer();return;}
+  }
+  if(!gravFlipped&&P.y>VH+60){killPlayer();return;}
+  if(gravFlipped&&P.y<-60){killPlayer();return;}
+
+  // Door
+  if(rHit({x:P.x,y:P.y,w:P.w,h:P.h},door)){sfx.door();curLvl++;if(curLvl>=LEVELS.length)showWin();else{loadLevel(curLvl);showTroll('Level '+(curLvl+1)+'! 😈');}}
+
+  if(Math.abs(P.vx)>0.5&&P.onGround){P.leg+=P.legDir*8*dt;if(Math.abs(P.leg)>28)P.legDir*=-1;sfx.walk(frameN);}else P.leg*=0.7;
+  if(P.vx>0.3)P.facing=1;else if(P.vx<-0.3)P.facing=-1;
+}
+
+// ══ DRAW ══
+function drawBlock(x,y,w,h,col,opts={}){
+  const px=gx(x),py=gy(y),pw=gx(w),ph=gy(h);
+  ctx.fillStyle=col;ctx.fillRect(px,py,pw,ph);
+  if(!opts.noTop){ctx.fillStyle='rgba(255,200,100,0.18)';ctx.fillRect(px,py,pw,Math.min(gy(3),ph));}
+  ctx.fillStyle='rgba(0,0,0,0.28)';ctx.fillRect(px,py+ph-Math.min(gy(4),ph),pw,Math.min(gy(4),ph));
+  if(opts.stripes){
+    ctx.save();ctx.beginPath();ctx.rect(px,py,pw,ph);ctx.clip();
+    ctx.strokeStyle='rgba(255,60,0,0.4)';ctx.lineWidth=gs(5);
+    for(let i=-6;i<18;i++){ctx.beginPath();ctx.moveTo(px+i*gs(16),py);ctx.lineTo(px+(i+1)*gs(16),py+ph);ctx.stroke();}
+    ctx.restore();ctx.strokeStyle='rgba(255,80,0,0.7)';ctx.lineWidth=gs(2);ctx.strokeRect(px,py,pw,ph);
+  }
+}
+function drawSpike(s){
+  const sw=s.big?s.w:s.w||14,sh=s.h||15;
+  if(s.hidden&&(s._y===undefined||s._y>(s.ry||s.y)+18))return;
+  const cnt=Math.max(1,Math.floor(sw/11)),tw=gx(sw)/cnt,sy2=gy(s.y);
+  for(let i=0;i<cnt;i++){
+    ctx.fillStyle='#1a0e00';ctx.beginPath();ctx.moveTo(gx(s.x)+i*tw,sy2+gy(sh));ctx.lineTo(gx(s.x)+i*tw+tw/2,sy2);ctx.lineTo(gx(s.x)+(i+1)*tw,sy2+gy(sh));ctx.closePath();ctx.fill();
+    ctx.fillStyle='rgba(255,140,40,0.4)';ctx.beginPath();ctx.moveTo(gx(s.x)+i*tw+tw*.2,sy2+gy(sh));ctx.lineTo(gx(s.x)+i*tw+tw*.5,sy2+gy(sh*.28));ctx.lineTo(gx(s.x)+i*tw+tw*.45,sy2+gy(sh));ctx.closePath();ctx.fill();
+  }
+}
+function drawTeleport(tp){
+  if(tp.invisible)return;
+  const px=gx(tp.x),py=gy(tp.y),pw=gx(tp.w),ph=gy(tp.h);
+  const pulse=0.6+0.4*Math.sin(frameN*.12+(tp.x*.05));
+  ctx.save();
+  ctx.shadowColor=tp.color;ctx.shadowBlur=gs(16)*pulse;
+  ctx.fillStyle=tp.color+'99';ctx.fillRect(px,py,pw,ph);
+  ctx.strokeStyle=tp.color;ctx.lineWidth=gs(2.5);ctx.strokeRect(px,py,pw,ph);
+  ctx.shadowBlur=0;
+  ctx.fillStyle='#fff';ctx.font=`bold ${gs(11)}px Arial`;ctx.textAlign='center';
+  ctx.fillText(tp.label,px+pw/2,py+ph/2+gs(4));
+  ctx.textAlign='left';ctx.restore();
+}
+function drawTpEffect(){
+  if(!tpEffect)return;
+  const r=tpEffect.timer;
+  ctx.save();ctx.globalAlpha=r/40*.8;
+  ctx.strokeStyle='#00ffff';ctx.lineWidth=gs(3);
+  ctx.beginPath();ctx.arc(gx(tpEffect.x),gy(tpEffect.y),gs(30*(1-r/40)+5),0,Math.PI*2);ctx.stroke();
+  ctx.globalAlpha=r/40*.5;ctx.fillStyle='#00ffff';
+  ctx.beginPath();ctx.arc(gx(tpEffect.x),gy(tpEffect.y),gs(12),0,Math.PI*2);ctx.fill();
+  ctx.restore();
+}
+
+function draw(){
+  const def=LEVELS[Math.min(curLvl,LEVELS.length-1)];
+  const GH=CH-CTRL_H;
+  const bg=ctx.createLinearGradient(0,0,0,GH);
+  bg.addColorStop(0,def.bg[0]);bg.addColorStop(1,def.bg[1]);
+  ctx.fillStyle=bg;ctx.fillRect(0,0,CW,GH);
+  if(gravFlipped){ctx.fillStyle='rgba(0,60,180,0.12)';ctx.fillRect(0,0,CW,GH);}
+  ctx.strokeStyle='rgba(0,0,0,0.06)';ctx.lineWidth=1;
+  for(let x=0;x<CW;x+=gx(50)){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,GH);ctx.stroke();}
+  for(let y=0;y<GH;y+=gy(50)){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(CW,y);ctx.stroke();}
+
+  for(const s of sSolids){
+    if(!s._vis||s._fallen)continue;
+    if(s.t==='b'&&!s._isOn)ctx.globalAlpha=0.2;
+    let col='#6B3800';
+    if(s.t==='f')col=s._shaking?'#9B2000':'#4a2000';
+    else if(s.t==='b')col='#3a5888';
+    drawBlock(s.x+(s._shakeX||0),s.y,s.w,s.h,col);
+    if(s.t==='b'){ctx.globalAlpha=1;if(s._isOn){ctx.fillStyle='rgba(80,140,255,0.35)';ctx.fillRect(gx(s.x),gy(s.y),gx(s.w),gy(2));}}
+  }
+  ctx.globalAlpha=1;
+  for(const m of sMoving){drawBlock(m.x,m.y,m.w,m.h,'#2e1800');ctx.fillStyle='rgba(255,170,60,0.25)';ctx.fillRect(gx(m.x),gy(m.y),gx(m.w),gy(2));ctx.fillStyle='rgba(255,160,50,0.5)';ctx.font=`${gs(8)}px Arial`;ctx.textAlign='center';ctx.fillText(m.vx>0?'▶':'◀',gx(m.x+m.w/2),gy(m.y+m.h/2)+gs(3));ctx.textAlign='left';}
+  for(const w of sWalls)drawBlock(w.x,w.y,w.w,w.h,w.color||'#2a1000',{stripes:true,noTop:true});
+  for(const s of sSpikes)drawSpike(s);
+  for(const tp of sTeleports)drawTeleport(tp);
+  drawTpEffect();
+
+  // Door
+  {const dx=gx(door.x),dy=gy(door.y),dw=gx(door.w),dh=gy(door.h);
+    ctx.fillStyle='#220e00';ctx.fillRect(dx-gs(3),dy-gs(3),dw+gs(6),dh+gs(6));
+    ctx.fillStyle='#f2f0ee';ctx.fillRect(dx,dy,dw,dh);
+    ctx.strokeStyle='rgba(150,130,110,0.6)';ctx.lineWidth=gs(1.5);ctx.strokeRect(dx+dw*.14,dy+dh*.05,dw*.72,dh*.55);
+    ctx.fillStyle='rgba(210,200,190,.45)';ctx.fillRect(dx+dw*.14,dy+dh*.64,dw*.72,dh*.28);
+    ctx.fillStyle='#888';ctx.beginPath();ctx.arc(dx+dw*.82,dy+dh*.38,gs(3),0,Math.PI*2);ctx.fill();
+    ctx.shadowColor='rgba(255,210,50,.9)';ctx.shadowBlur=gs(12);
+    ctx.strokeStyle='rgba(255,210,50,.85)';ctx.lineWidth=gs(2);ctx.strokeRect(dx-gs(3),dy-gs(3),dw+gs(6),dh+gs(6));
+    ctx.shadowBlur=0;
+    const pulse=0.5+0.5*Math.sin(frameN*.1);
+    ctx.fillStyle=`rgba(255,220,0,${pulse})`;ctx.font=`bold ${gs(14)}px Arial`;ctx.textAlign='center';
+    ctx.fillText('▲',dx+dw/2,dy-gs(5));ctx.textAlign='left';}
+
+  for(const p of particles){ctx.globalAlpha=p.life/p.ml;ctx.fillStyle='#111';ctx.fillRect(gx(p.x-3),gy(p.y-3),gs(6),gs(6));}
+  ctx.globalAlpha=1;
+
+  // Player
+  if(P.alive||deathTimer>50){
+    const px=gx(P.x),py=gy(P.y),pw=gx(P.w),ph=gy(P.h);
+    const la=P.leg*Math.PI/180,ll=gs(11),lw=gs(5);
+    ctx.save();ctx.translate(px+pw/2,py+ph/2);
+    if(P.facing<0)ctx.scale(-1,1);if(gravFlipped)ctx.scale(1,-1);
+    ctx.fillStyle='#111';
+    ctx.save();ctx.translate(-pw*.18,ph*.5);ctx.rotate(la);ctx.fillRect(-lw/2,0,lw,ll);ctx.fillRect(-lw*.8,ll-gs(2),lw*2.2,gs(4));ctx.restore();
+    ctx.save();ctx.translate(pw*.18,ph*.5);ctx.rotate(-la);ctx.fillRect(-lw/2,0,lw,ll);ctx.fillRect(-lw*.8,ll-gs(2),lw*2.2,gs(4));ctx.restore();
+    ctx.fillStyle='#111';ctx.fillRect(-pw/2,-ph/2,pw,ph);
+    ctx.fillStyle='#fff';ctx.fillRect(-pw/2+gs(2),-ph/2+gs(3),gs(7),gs(6));ctx.fillRect(pw/2-gs(9),-ph/2+gs(3),gs(7),gs(6));
+    ctx.fillStyle='#111';ctx.fillRect(-pw/2+gs(4),-ph/2+gs(4),gs(3),gs(3));ctx.fillRect(pw/2-gs(7),-ph/2+gs(4),gs(3),gs(3));
+    ctx.restore();
+  }
+
+  if(reversed){ctx.fillStyle='rgba(255,50,0,.09)';ctx.fillRect(0,0,CW,GH);ctx.fillStyle='rgba(255,100,30,.85)';ctx.font=`bold ${gs(11)}px Arial`;ctx.textAlign='center';ctx.fillText('⚠ SOL↔SAĞ DƏYİŞİB ⚠',CW/2,gy(22));ctx.textAlign='left';}
+  if(gravFlipped){ctx.fillStyle='rgba(80,160,255,.75)';ctx.font=`bold ${gs(11)}px Arial`;ctx.textAlign='center';ctx.fillText('🔼 YERÇƏKİMİ TƏRSİNƏ — YUXARIYA GEDİN!',CW/2,gy(200));ctx.textAlign='left';}
+
+  const prog=Math.min(P.x/VW,1);
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(gx(8),gy(4),gx(200),gy(6));
+  ctx.fillStyle='rgba(255,200,0,.8)';ctx.fillRect(gx(8),gy(4),gx(200)*prog,gy(6));
+
+  ctx.fillStyle='#3e1a00';ctx.fillRect(0,GH,CW,CTRL_H);
+  ctx.strokeStyle='#6a3200';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,GH);ctx.lineTo(CW,GH);ctx.stroke();
+}
+
+function showWin(){gState='menu';const ov=document.getElementById('ov');ov.style.display='flex';ov.innerHTML=`<h1>🏆 BİTİRDİN!<br><span style="font-size:.45em;color:#ffcc66">Bütün ${LEVELS.length} level!</span></h1><div class="sub">Ölüm sayı: <b style="color:#ff5555">${deaths}</b><br>İndi inanırsınmı bu normal oyundur? 😈</div><button class="pbtn" onclick="restartGame()">YENİDƏN OYNA 🔥</button>`;}
+function restartGame(){deaths=0;curLvl=0;document.getElementById('ov').style.display='none';loadLevel(0);gState='playing';getAC();}
+document.getElementById('startBtn').onclick=()=>{getAC();document.getElementById('ov').style.display='none';loadLevel(0);gState='playing';};
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
